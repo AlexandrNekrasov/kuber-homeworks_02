@@ -1,133 +1,99 @@
 
-# Домашнее задание к занятию «Kubernetes. Причины появления. Команда kubectl»  - `Некрасов Александр`
+# Домашнее задание к занятию «Kubernetes. Базовые объекты K8S»  - `Некрасов Александр`
 
 ### Цель задания
+В тестовой среде для работы с Kubernetes, установленной в предыдущем ДЗ, необходимо развернуть Pod с приложением и подключиться к нему со своего локального компьютера.
 
-Для экспериментов и валидации ваших решений вам нужно подготовить тестовую среду для работы с Kubernetes. Оптимальное решение — развернуть на рабочей машине или на отдельной виртуальной машине MicroK8S.
+### Задание 1. Создать Pod с именем hello-world
+1. Создать манифест (yaml-конфигурацию) Pod.
+2. Использовать image - gcr.io/kubernetes-e2e-test-images/echoserver:2.2.
+3. Подключиться локально к Pod с помощью kubectl port-forward и вывести значение (curl или в браузере).
 
-------
-
-### Чеклист готовности к домашнему заданию
-
-1. Личный компьютер с ОС Linux или MacOS 
-
-или
-
-2. ВМ c ОС Linux в облаке либо ВМ на локальной машине для установки MicroK8S  
-
-------
-
-### Инструкция к заданию
-
-1. Установка MicroK8S:
-    - sudo apt update,
-    - sudo apt install snapd,
-    - sudo snap install microk8s --classic,
-    - добавить локального пользователя в группу `sudo usermod -a -G microk8s $USER`,
-    - изменить права на папку с конфигурацией `sudo chown -f -R $USER ~/.kube`.
-
-2. Полезные команды:
-    - проверить статус `microk8s status --wait-ready`;
-    - подключиться к microK8s и получить информацию можно через команду `microk8s command`, например, `microk8s kubectl get nodes`;
-    - включить addon можно через команду `microk8s enable`; 
-    - список addon `microk8s status`;
-    - вывод конфигурации `microk8s config`;
-    - проброс порта для подключения локально `microk8s kubectl port-forward -n kube-system service/kubernetes-dashboard 10443:443`.
-
-3. Настройка внешнего подключения:
-    - отредактировать файл /var/snap/microk8s/current/certs/csr.conf.template
-    ```shell
-    # [ alt_names ]
-    # Add
-    # IP.4 = 123.45.67.89
-    ```
-    - обновить сертификаты `sudo microk8s refresh-certs --cert front-proxy-client.crt`.
-
-4. Установка kubectl:
-    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl;
-    - chmod +x ./kubectl;
-    - sudo mv ./kubectl /usr/local/bin/kubectl;
-    - настройка автодополнения в текущую сессию `bash source <(kubectl completion bash)`;
-    - добавление автодополнения в командную оболочку bash `echo "source <(kubectl completion bash)" >> ~/.bashrc`.
-
-------
-
-### Инструменты и дополнительные материалы, которые пригодятся для выполнения задания
-
-1. [Инструкция](https://microk8s.io/docs/getting-started) по установке MicroK8S.
-2. [Инструкция](https://kubernetes.io/ru/docs/reference/kubectl/cheatsheet/#bash) по установке автодополнения **kubectl**.
-3. [Шпаргалка](https://kubernetes.io/ru/docs/reference/kubectl/cheatsheet/) по **kubectl**.
-
-------
-
-### Задание 1. Установка MicroK8S
-
-1. Установить MicroK8S на локальную машину или на удалённую виртуальную машину.
-2. Установить dashboard.
-3. Сгенерировать сертификат для подключения к внешнему ip-адресу.
-
-------
-
-### Задание 2. Установка и настройка локального kubectl
-1. Установить на локальную машину kubectl.
-2. Настроить локально подключение к кластеру.
-3. Подключиться к дашборду с помощью port-forward.
-
-------
+### Задание 2. Создать Service и подключить его к Pod
+1. Создать Pod с именем netology-web.
+2. Использовать image — gcr.io/kubernetes-e2e-test-images/echoserver:2.2.
+3. Создать Service с именем netology-svc и подключить к netology-web.
+4. Подключиться локально к Service с помощью kubectl port-forward и вывести значение (curl или в браузере).
 
 ### Правила приёма работы
+Домашняя работа оформляется в своем Git-репозитории в файле README.md. Выполненное домашнее задание пришлите ссылкой на .md-файл в вашем репозитории.
+Файл README.md должен содержать скриншоты вывода команд kubectl get pods, а также скриншот результата подключения.
+Репозиторий должен содержать файлы манифестов и ссылки на них в файле README.md.
+Правила приема работ
 
-1. Домашняя работа оформляется в своём Git-репозитории в файле README.md. Выполненное домашнее задание пришлите ссылкой на .md-файл в вашем репозитории.
-2. Файл README.md должен содержать скриншоты вывода команд `kubectl get nodes` и скриншот дашборда.
 
----
 
-### Решение.
 
-sudo apt update
-sudo apt install snapd
-sudo snap install microk8s --classic
-sudo usermod -aG microk8s $USER
-sudo chown -f -R $USER ~/.kube
-newgrp microk8s
 
-echo 'export PATH=$PATH:/snap/bin' >> ~/.bashrc
-source ~/.bashrc
 
-microk8s status --wait-ready
 
-microk8s enable dashboard
+mkdir k8s-homework
+cd k8s-homework
 
-microk8s kubectl get pods -n kubernetes-dashboard
+Манифест hello-world.yaml:
 
-curl -LO "https://storage.googleapis.com/kubernetes-release/release/$(curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt)/bin/linux/amd64/kubectl"
-chmod +x ./kubectl
-sudo mv ./kubectl /usr/local/bin/kubectl
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello-world
+spec:
+  containers:
+  - name: hello-world
+    image: gcr.io/kubernetes-e2e-test-images/echoserver:2.2
+    ports:
+    - containerPort: 8080
+```
 
-kubectl -n kubernetes-dashboard port-forward --address 0.0.0.0 svc/kubernetes-dashboard-kong-proxy 8443:443
+kubectl apply -f hello-world.yaml
+kubectl get pods
 
-mkdir -p ~/.kube
-microk8s config > ~/.kube/config
-kubectl get nodes
-kubectl -n kubernetes-dashboard port-forward --address 0.0.0.0 svc/kubernetes-dashboard-kong-proxy 8443:443
+kubectl port-forward pod/hello-world 8080:8080
 
-microk8s kubectl -n kube-system get secret microk8s-dashboard-token -o jsonpath='{.data.token}' | base64 -d
+Манифест netology-web.yaml:
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: netology-web
+  labels:
+    app: netology-web
+spec:
+  containers:
+  - name: netology-web
+    image: gcr.io/kubernetes-e2e-test-images/echoserver:2.2
+    ports:
+    - containerPort: 8080
+```
 
-kubectl create deployment nginx --image=nginx
+Манифест netology-svc.yaml:
 
-kubectl expose deployment nginx --port=80 --type=NodePort
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: netology-svc
+spec:
+  selector:
+    app: netology-web
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080
 
-sudo nano /var/snap/microk8s/current/certs/csr.conf.template
-IP.3 = 192.168.56.103
+```
 
-sudo /snap/bin/microk8s refresh-certs --cert front-proxy-client.crt
+kubectl apply -f netology-web.yaml
+kubectl apply -f netology-svc.yaml
+kubectl get pods
+kubectl get svc
+kubectl get endpoints netology-svc
 
-sudo /snap/bin/microk8s refresh-certs --cert front-proxy-client.crt
+kubectl port-forward --address 0.0.0.0 pod/hello-world 8081:8080
 
-sudo /snap/bin/microk8s refresh-certs --cert server.crt
-
-sudo /snap/bin/microk8s refresh-certs --check
 
 ![Screenshot_1.png](img/Screenshot_1.png)
 
 ![Screenshot_2.png](img/Screenshot_2.png)
+
+![Screenshot_3.png](img/Screenshot_3.png)
